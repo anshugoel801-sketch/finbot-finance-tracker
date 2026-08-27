@@ -1,6 +1,4 @@
 import mysql.connector
-import random
-import string
 import os
 import hashlib
 from dotenv import load_dotenv
@@ -271,7 +269,7 @@ class Fin:
              self.connection.commit()   
              self.income+=amount
              print(f"{self.name}: ₹{amount} income added successfully") 
-            except mysql.connecter.Error as e: 
+            except mysql.connector.Error as e: 
                print(f"database error: {e}")
 
             #view income
