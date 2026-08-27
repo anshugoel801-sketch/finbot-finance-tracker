@@ -1,6 +1,6 @@
-FinBot 🤖 — Personal Finance Tracker
+# FinBot 🤖 — Personal Finance Tracker
 
-FinBot is a command-line personal finance assistant built with *Python* and *MySQL*. It helps track expenses, income, and monthly budgets through a simple conversational interface, with secure authentication and an EMI calculator built in.
+FinBot is a command-line personal finance assistant built with *Python* and *MySQL*. It helps track expenses, income, and monthly budgets through a simple conversational interface, with secure authentication built in.
 
 ## Features
 
