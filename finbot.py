@@ -4,7 +4,6 @@ import hashlib
 from dotenv import load_dotenv
 from datetime import datetime
 load_dotenv()
-print("DB HOST IS:", os.getenv("DB_HOST"))
 #class Fin created
 class Fin:
     def __init__(self,name):
@@ -14,10 +13,10 @@ class Fin:
         self.income=0
         self.budget=0
         self.connection=mysql.connector.connect(
-         host=os.getenv("DB_HOST"),
-         user=os.getenv("DB_USER"),
-         password=os.getenv("DB_PASSWORD"),
-         database=os.getenv("DB_NAME")
+          host=os.getenv("DB_HOST"),
+          user=os.getenv("DB_USER"),
+          password=os.getenv("DB_PASSWORD"),
+          database=os.getenv("DB_NAME")
         )
         self.cursor=self.connection.cursor()
         self.cursor.execute("""
@@ -45,7 +44,8 @@ class Fin:
         self.cursor.execute("""
            CREATE TABLE IF NOT EXISTS budget (
              id INT PRIMARY KEY AUTO_INCREMENT,
-             amount DECIMAL(10,2)
+             amount DECIMAL(10,2),
+             budget_date DATE
              )
              """)
         self.connection.commit()
@@ -103,6 +103,7 @@ class Fin:
     def respond(self):
         if not self.authenticate():
            return
+        print(self.expenses)
         while True:
          user_input=input("You: ").lower()
          if user_input=="hello":
@@ -140,6 +141,7 @@ class Fin:
             try:
              self.cursor.execute(sql,values)
              self.connection.commit()
+             self.expenses.append({"category":category,"amount":amount,"date":current_date})
              print(f"{self.name}: ₹{amount} expense added under {category}") 
             except mysql.connector.Error as e:
                print(f"database error: {e}") 
@@ -208,8 +210,12 @@ class Fin:
 
             #delete expense 
          elif user_input=="delete expense":
-            expense_number=int(input("enter expense number"))
-            index=expense_number-1
+            try:
+             expense_number=int(input("enter expense number"))
+            except ValueError:
+             print(f"{self.name}: please enter a valid number")
+             continue 
+             index=expense_number-1
             if index<0 or index>=len(self.expenses):
                print("invalid expense number")
             else:
@@ -219,7 +225,7 @@ class Fin:
                    WHERE amount=%s AND category=%s AND expense_date=%s""",
                   (
                       expense["amount"],
-                      expense["cateory"],
+                      expense["category"],
                       expense["date"]
                    ))
                self.connection.commit()
@@ -228,7 +234,11 @@ class Fin:
 
                #edit expense
          elif user_input=="edit expense":
-            expense_number=int(input("enter expense number:"))
+            try:
+             expense_number=int(input("enter expense number:"))
+            except ValueError:
+              print(f"{self.name}: please enter a valid number") 
+              continue
             index=expense_number-1
             if index<0 or index>=len(self.expenses):
                print("invalid expense number")
@@ -394,7 +404,6 @@ class Fin:
             print(f"{self.name}: I don't understand")            
         
 bot=Fin("FinBot")
-bot.greet()  
-print(bot.expenses)  
+bot.greet()   
 bot.respond()
 
