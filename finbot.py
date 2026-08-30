@@ -186,27 +186,33 @@ class Fin:
 
             #category total
          elif user_input=="category total":
-            self.cursor.execute("""
+            try:
+             self.cursor.execute("""
               SELECT category,SUM(amount)
               FROM expenses
               GROUP BY category
               """)
-            category_totals=self.cursor.fetchall()
-            for category,total in category_totals:
-             print(f"{self.name}: {category} ->₹{total}")
+             category_totals=self.cursor.fetchall()
+             for category,total in category_totals:
+              print(f"{self.name}: {category} ->₹{total}")
+            except mysql.connector.Error:
+              print("unable to fetch category totals")    
 
              #monthly expenses
          elif user_input=="monthly expense":
-           self.cursor.execute("""
+           try:
+            self.cursor.execute("""
             SELECT SUM(amount)
             FROM expenses
             WHERE MONTH(expense_date)=MONTH(CURDATE())
             AND YEAR(expense_date)=YEAR(CURDATE())
             """)
-           monthly_total=self.cursor.fetchone()[0]
-           if monthly_total is None:
+            monthly_total=self.cursor.fetchone()[0]
+            if monthly_total is None:
              monthly_total=0
-           print(f"{self.name}: your monthly expense is ₹{monthly_total}")         
+            print(f"{self.name}: your monthly expense is ₹{monthly_total}")         
+           except mysql.connector.Error:
+             print("unable to fetch monthly expense")
 
             #delete expense 
          elif user_input=="delete expense":
@@ -284,31 +290,36 @@ class Fin:
 
             #view income
          elif user_input=="view income":
-            self.cursor.execute("""
+            try:
+             self.cursor.execute("""
              SELECT SUM(amount)
              FROM income
              """)
-            total_income=self.cursor.fetchone()[0]
-            if total_income is None:
+             total_income=self.cursor.fetchone()[0]
+             if total_income is None:
                total_income=0
-            print(f"{self.name}: you total income is ₹{total_income}")   
-
+             print(f"{self.name}: you total income is ₹{total_income}")   
+            except mysql.connector.Error:
+              print("unable to fetch income") 
             #balance the income after all expenses
          elif user_input=="balance":
-            self.cursor.execute("""
+            try:
+             self.cursor.execute("""
              SELECT SUM(amount)
              FROM income""")
-            total_income=self.cursor.fetchone()[0]
-            if total_income is None:
+             total_income=self.cursor.fetchone()[0]
+             if total_income is None:
                total_income=0
-            self.cursor.execute("""
+             self.cursor.execute("""
               SELECT SUM(amount)
               FROM expenses""")
-            total_expense=self.cursor.fetchone()[0]
-            if total_expense is None:   
-             total_expense=0
-            balance=total_income-total_expense
-            print(f"{self.name}: your current balance is ₹{balance}")
+             total_expense=self.cursor.fetchone()[0]
+             if total_expense is None:   
+              total_expense=0
+             balance=total_income-total_expense
+             print(f"{self.name}: your current balance is ₹{balance}")
+            except mysql.connector.Error:
+              print("unable to calculate balance")
 
             #set budget
          elif user_input=="set budget":
@@ -363,15 +374,18 @@ class Fin:
             #search expense 
          elif user_input=="search expense":
             search_category=input("enter category to search:")
-            self.cursor.execute("""
+            try:
+             self.cursor.execute("""
               SELECT amount,category, expense_date
               FROM expenses
               WHERE category=%s
               """, (search_category,))
-            expenses=self.cursor.fetchall()
-            for expense in expenses:
-             print(f"{expense[1]} -> ₹{expense[0]} -> {expense[2]}") 
-
+             expenses=self.cursor.fetchall()
+             for expense in expenses:
+              print(f"{expense[1]} -> ₹{expense[0]} -> {expense[2]}") 
+            except mysql.connector.Error:
+              print("unable to search expenses")
+              
              #Help to view all commands                     
          elif user_input=="help":
             print(f"{self.name}: you can use these commands")
