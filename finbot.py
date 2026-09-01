@@ -385,6 +385,45 @@ class Fin:
               print(f"{expense[1]} -> ₹{expense[0]} -> {expense[2]}") 
             except mysql.connector.Error:
               print("unable to search expenses")
+
+         elif user_input=="expense by month":
+           try:
+             month=int(input("enter month(1-12):"))
+             year=int(input("enter year:"))
+             self.cursor.execute("""
+               SELECT SUM(amount)
+               FROM expenses
+               WHERE MONTH(expense_date)=%s
+               AND YEAR(expense_date)=%s""",
+               (month,year))
+             total=self.cursor.fetchone()[0]
+             if total is None:
+               total=0
+             print(f"{self.name}: total expense for month/year is ₹{total}")
+           except ValueError:
+             print(f"{self.name}: please enter a valid number")
+           except mysql.connector.Error as e:
+             print(f"database error: {e}")      
+
+         elif user_input=="budget by month":
+            try:
+              month=int(input("enter month(1-12):"))
+              year=int(input("enter year:"))
+              self.cursor.execute("""
+               SELECT SUM(amount)
+               FROM budget
+               WHERE MONTH(budget_date)=%s
+               AND YEAR(budget_date)=%s""",
+               (month,year))
+              total=self.cursor.fetchone()[0]
+              if total is None:
+               total=0
+              print(f"{self.name}: budget for month/year is ₹{total}")
+            except ValueError:
+              print(f"{self.name}: please enter a valid number")
+            except mysql.connector.Error as e:
+              print(f"database error: {e}")   
+            
               
              #Help to view all commands                     
          elif user_input=="help":
