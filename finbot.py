@@ -167,8 +167,8 @@ class Fin:
              expenses=self.cursor.fetchall()
              for expense in expenses:
               print(f"{expense[1]}-> ₹{expense[0]} ->{expense[2]}") 
-            except mysql.connector.Error:
-               print("unable to fetch expenses from database")
+            except mysql.connector.Error as e:
+             print(f"database error: {e}")
           
             #total expense
          elif user_input=="total expense":
@@ -181,8 +181,8 @@ class Fin:
               if total is None:
                total=0
               print(f"{self.name}: your total expense is ₹{total}")
-            except mysql.connector.Error:
-               print("unable to calculate total expense")
+            except mysql.connector.Error as e:
+             print(f"database error: {e}")
 
             #category total
          elif user_input=="category total":
@@ -195,8 +195,8 @@ class Fin:
              category_totals=self.cursor.fetchall()
              for category,total in category_totals:
               print(f"{self.name}: {category} ->₹{total}")
-            except mysql.connector.Error:
-              print("unable to fetch category totals")    
+            except mysql.connector.Error as e:
+             print(f"database error: {e}")
 
              #monthly expenses
          elif user_input=="monthly expense":
@@ -211,8 +211,8 @@ class Fin:
             if monthly_total is None:
              monthly_total=0
             print(f"{self.name}: your monthly expense is ₹{monthly_total}")         
-           except mysql.connector.Error:
-             print("unable to fetch monthly expense")
+           except mysql.connector.Error as e:
+            print(f"database error: {e}")
 
             #delete expense 
          elif user_input=="delete expense":
@@ -299,8 +299,9 @@ class Fin:
              if total_income is None:
                total_income=0
              print(f"{self.name}: you total income is ₹{total_income}")   
-            except mysql.connector.Error:
-              print("unable to fetch income") 
+            except mysql.connector.Error as e:
+               print(f"database error: {e}")
+
             #balance the income after all expenses
          elif user_input=="balance":
             try:
@@ -318,8 +319,8 @@ class Fin:
               total_expense=0
              balance=total_income-total_expense
              print(f"{self.name}: your current balance is ₹{balance}")
-            except mysql.connector.Error:
-              print("unable to calculate balance")
+            except mysql.connector.Error as e:
+             print(f"database error: {e}")
 
             #set budget
          elif user_input=="set budget":
@@ -383,8 +384,8 @@ class Fin:
              expenses=self.cursor.fetchall()
              for expense in expenses:
               print(f"{expense[1]} -> ₹{expense[0]} -> {expense[2]}") 
-            except mysql.connector.Error:
-              print("unable to search expenses")
+            except mysql.connector.Error as e:
+              print(f"database error: {e}")
 
          elif user_input=="expense by month":
            try:
@@ -445,6 +446,8 @@ class Fin:
             print("balance")
             print("set budget")
             print("budget status")
+            print("expense by month")
+            print("budget by month")
             print("bye")      
          elif user_input=="how are you":
             print(f"{self.name}: I am fine!")
